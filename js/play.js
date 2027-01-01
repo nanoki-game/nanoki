@@ -1596,8 +1596,34 @@ const RECORDS = "bms-play-records", LAST = "bms-play-last";
 let records = {};
 try { records = JSON.parse(localStorage.getItem(RECORDS)) || {}; } catch { /* storage is off or empty */ }
 const wayOf = (open = run ? run.open : set.open) => (open ? "open" : "touch");
-const recordKey = (of, each, open) => [of.id, each.title, each.subtitle, wayOf(open)].join("|");
-const recordOf = (of, each, open) => records[recordKey(of, each, open)];
+// Charts of a song that have the same title are told apart by their files, since 0.92. Before, they shared one record.
+const twinsOf = (of, each) => of.charts.filter((one) => one.title === each.title && one.subtitle === each.subtitle);
+const keyWith = (of, each, open, ...more) => [of.id, each.title, each.subtitle, ...more, wayOf(open)].join("|");
+const recordKey = (of, each, open) => keyWith(of, each, open, ...(twinsOf(of, each).length > 1 ? [`file:${each.file}`] : []));
+const recordOf = (of, each, open) => {
+  const key = recordKey(of, each, open), old = records[key] ? null : keyWith(of, each, open);
+  return records[key] || (old !== key && records[old] ? shareOf(records[old], twinsOf(of, each), each.file) : undefined);
+};
+
+// What a record that several charts shared says about one of them: each score is of the chart with as many notes. Which one was
+// cleared how is not known, so that stays with the scores.
+const shares = new WeakMap(); // old record: {file: its share}
+function shareOf(old, twins, file) {
+  if (!shares.has(old)) {
+    const sizes = twins.map((one) => [one, one.notes, one.notes && one.notes + decode(one).holds.length]), random = twins.filter((one) => one.random);
+    const owner = (total) => (sizes.find(([, , all]) => all === total) || sizes.find(([, notes]) => notes === total) || (random.length === 1 && random))?.[0]?.file;
+    const found = {}, { points, total, path, taps, nanoki, combo, clear } = old;
+    const whole = nanoki && nanoki.counts.reduce((a, b) => a + b) === nanoki.total && fullOf(nanoki), ours = nanoki && owner(nanoki.total);
+    if (ours) found[ours] = { nanoki, points: 2 * nanoki.counts[0] + nanoki.counts[1], total: nanoki.total, taps: nanoki.taps };
+    const other = owner(total);
+    if (other) found[other] = { ...found[other], points, total, path, taps };
+    for (const [name, one] of Object.entries(found)) {
+      Object.assign(one, { combo: Math.min(combo || 0, one.total), clear, full: name === ours && !!whole, ...(name === ours && whole === "perfect" && { perfect: true }) });
+    }
+    shares.set(old, found);
+  }
+  return shares.get(old)[file];
+}
 function keepRecord(of, each, open, record) {
   records[recordKey(of, each, open)] = record;
   keepRecords();
