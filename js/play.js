@@ -63,7 +63,7 @@ const SETTINGS = [
   { id: "musicVolume", name: "Music volume", hint: "With key sounds off, this is everything.", value: 100, min: 0, max: 100, step: 5, show: showShare },
   { id: "preview", name: "Preview", hint: "A part of the chosen song plays in all menus.", value: true },
   { id: "keyVolume", name: "Key volume", value: 100, min: 0, max: 100, step: 5, show: showShare },
-  { id: "keySounds", name: "Key sounds", hint: "A note is heard when you press it. Off: all notes are heard on time.", value: true },
+  { id: "keySounds", name: "Key sounds", hint: "A note is heard when you press it. Off: all notes are heard on time.", value: false },
   { id: "music", name: "Music offset", hint: "Raise it when notes come before the sound.", value: 0, min: -300, max: 500, step: 5, show: ms },
   { id: "touch", name: "Touch offset", hint: "Raise it when your hits are judged late.", value: 0, min: -200, max: 200, step: 5, show: ms },
 ];
