@@ -1,0 +1,20 @@
+<!-- Nanoki's girl, drawn for this app: seven strands of hair for seven keys, and two notes as a hair clip. The visible part
+     is the middle 72 of 108; the drawing goes on below it, because a launcher may move the picture. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+  <group android:translateX="18" android:translateY="18" android:scaleX="0.140625" android:scaleY="0.140625">
+    <path android:fillColor="#2a2d38" android:pathData="M256,60 C126,60 56,150 56,290 L44,512 V640 H468 V512 L456,290 C456,150 386,60 256,60Z"/>
+    <path android:fillColor="#ffe9de" android:pathData="M222,400h68v48q50,8 78,64H144q28,-56 78,-64z"/>
+    <path android:fillColor="#2a2d38" android:pathData="M130,512q18,-46 74,-62l52,46 52,-46q56,16 74,62v128h-252z"/>
+    <path android:fillColor="#ffe9de" android:pathData="M112,270 C112,360 150,432 256,446 C362,432 400,360 400,270 Q400,190 256,190 Q112,190 112,270Z"/>
+    <path android:strokeColor="#ffaa9e" android:strokeWidth="12" android:strokeLineCap="round" android:pathData="M158,394h30 M324,394h30"/>
+    <path android:fillColor="#ff5c54" android:pathData="M156,338h56v8a28,34 0 0 1 -56,0z M300,338h56v8a28,34 0 0 1 -56,0z"/>
+    <path android:fillColor="#0e0f13" android:pathData="M171,338h26v10a13,18 0 0 1 -26,0z M315,338h26v10a13,18 0 0 1 -26,0z"/>
+    <path android:strokeColor="#0e0f13" android:strokeWidth="11" android:strokeLineCap="round" android:pathData="M147,336h74 M291,336h74"/>
+    <path android:strokeColor="#0e0f13" android:strokeWidth="9" android:strokeLineCap="round" android:pathData="M242,404h28"/>
+    <path android:fillColor="#14161d" android:pathData="M74,270 L74,300 Q78,338 112,372 Q124,330 126,262 Q130,288 160,322 Q176,280 178,262 Q182,272 208,306 Q228,264 230,262 Q234,294 250,328 Q280,286 282,262 Q286,270 300,304 Q332,262 334,262 Q338,288 350,322 Q384,280 386,262 Q390,338 400,372 Q436,330 438,300 L438,270 C438,132 362,62 256,62 C150,62 74,132 74,270Z"/>
+    <path android:fillColor="#edf0f5" android:pathData="M261,62 C282,130 286,200 280,262 Q285,270 300,306 Q330,262 336,262 C336,190 324,120 287,65Z"/>
+    <group android:rotation="-14" android:pivotX="130" android:pivotY="226">
+      <path android:fillColor="#ff5c54" android:pathData="M108,190h70a4,4 0 0 1 4,4v14a4,4 0 0 1 -4,4h-70a4,4 0 0 1 -4,-4v-14a4,4 0 0 1 4,-4z M108,222h70a4,4 0 0 1 4,4v14a4,4 0 0 1 -4,4h-70a4,4 0 0 1 -4,-4v-14a4,4 0 0 1 4,-4z"/>
+    </group>
+  </group>
+</vector>

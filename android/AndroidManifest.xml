@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- No permissions: the app has no network access and reads only its own files and those
+     that the player chooses. It writes the songs that are imported to Documents/Nanoki, a backup to the place that the player chooses, a small copy of the
+     results to Documents/Nanoki, and what the player asks the archive tools for, which stays when the app is uninstalled. hasFragileUserData: Android then asks whether
+     to keep the data of the app. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="io.github.nanoki_game">
+  <application android:label="Nanoki" android:icon="@mipmap/icon" android:allowBackup="false" android:hasFragileUserData="true" android:extractNativeLibs="true"
+    android:hardwareAccelerated="true" android:theme="@android:style/Theme.Material.NoActionBar.Fullscreen">
+    <activity android:name="org.bmsarchiver.play.MainActivity" android:exported="true" android:launchMode="singleTask"
+      android:screenOrientation="userLandscape" android:resizeableActivity="false"
+      android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|keyboard|keyboardHidden|navigation|uiMode">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN"/>
+        <category android:name="android.intent.category.LAUNCHER"/>
+      </intent-filter>
+      <intent-filter>
+        <action android:name="android.intent.action.VIEW"/>
+        <category android:name="android.intent.category.DEFAULT"/>
+        <data android:scheme="content"/>
+        <data android:mimeType="application/zip"/>
+        <data android:mimeType="application/x-zip-compressed"/>
+        <data android:mimeType="application/x-7z-compressed"/>
+        <data android:mimeType="application/rar"/>
+        <data android:mimeType="application/vnd.rar"/>
+        <data android:mimeType="application/x-rar-compressed"/>
+      </intent-filter>
+      <intent-filter>
+        <action android:name="android.intent.action.SEND"/>
+        <action android:name="android.intent.action.SEND_MULTIPLE"/>
+        <category android:name="android.intent.category.DEFAULT"/>
+        <data android:mimeType="application/zip"/>
+        <data android:mimeType="application/x-zip-compressed"/>
+        <data android:mimeType="application/x-7z-compressed"/>
+        <data android:mimeType="application/rar"/>
+        <data android:mimeType="application/vnd.rar"/>
+        <data android:mimeType="application/x-rar-compressed"/>
+        <data android:mimeType="application/octet-stream"/>
+      </intent-filter>
+    </activity>
+  </application>
+</manifest>

@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Nanoki</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0f0f0f">
+<link rel="stylesheet" href="css/play.css?v=83c7eccd">
+<script src="js/common.js?v=4d422918" defer></script>
+<script src="js/notes.js?v=7fc24d97" defer></script>
+<script src="js/score.js?v=30d3cc2c" defer></script>
+<script src="js/open.js?v=441b8d87" defer></script>
+<script src="js/bms.js?v=fb5ee34c" defer></script>
+<script src="js/import.js?v=53977681" defer></script>
+<script src="js/film.js?v=46208a4a" defer></script>
+<script src="js/shelf.js?v=7555d03a" defer></script>
+<script src="js/chill.js?v=cca4d082" defer></script>
+<script src="js/practice.js?v=534083d7" defer></script>
+<script src="js/preview.js?v=888bf354" defer></script>
+<script src="js/play.js?v=68961e47" defer></script>
+<script src="js/course.js?v=4f30526c" defer></script>
+<script src="js/space.js?v=1a96ff8e" defer></script>
+<script src="js/info.js?v=90029741" defer></script>
+<script src="js/collections.js?v=f29bba0d" defer></script>
+<script src="js/archives.js?v=0c3b82de" defer></script>
+<script src="js/calibrate.js?v=864fe4b3" defer></script>
+</head>
+<body>
+<svg hidden>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M20 12H4M11 5l-7 7 7 7"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-swap" viewBox="0 0 24 24"><path d="M4 9h15M15 5l4 4-4 4M20 16H5M9 12l-4 4 4 4"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-sort" viewBox="0 0 24 24"><path d="M4 6h11M4 12h7M4 18h5M17 6v12M14 15l3 3 3-3"/></symbol>
+  <symbol id="i-import" viewBox="0 0 24 24"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></symbol>
+  <symbol id="i-delete" viewBox="0 0 24 24"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" d="M7 5l11 7-11 7z"/></symbol>
+  <symbol id="i-listen" viewBox="0 0 24 24"><path d="M4 17v-4a8 8 0 0 1 16 0v4M4 14h3v6H6a2 2 0 0 1-2-2zM20 14h-3v6h1a2 2 0 0 0 2-2z"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.5v.01"/></symbol>
+  <symbol id="i-silent" viewBox="0 0 24 24"><path d="M4 17v-4a8 8 0 0 1 1.5-4.7M8.5 5.8A8 8 0 0 1 20 13v4M4 14h3v6H6a2 2 0 0 1-2-2zM20 14v4M4 4l16 16"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><path fill="currentColor" d="M7 7h10v10H7z"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20 20"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path stroke-width="4" d="M8 6v12M16 6v12"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 1.5l3.1 7 7.6.8-5.7 5.1 1.6 7.5L12 18.1l-6.6 3.8L7 14.4 1.3 9.3l7.6-.8z"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20C5 15 3 12 3 8.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 9 1.5c0 3.5-2 6.5-9 11.5z"/></symbol>
+  <symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4"/></symbol>
+  <symbol id="i-repeat" viewBox="0 0 24 24"><path d="M5 12V9a3 3 0 0 1 3-3h11M16 3l3 3-3 3M19 12v3a3 3 0 0 1-3 3H5M8 21l-3-3 3-3"/></symbol>
+  <symbol id="i-one" viewBox="0 0 24 24"><path d="M5 12V9a3 3 0 0 1 3-3h11M16 3l3 3-3 3M19 12v3a3 3 0 0 1-3 3H5M8 21l-3-3 3-3M11 10.5l1.5-.5v4.5"/></symbol>
+  <symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M3 7h3c5 0 7 10 12 10h3M3 17h3c1.8 0 3.2-1.3 4.4-3M13.6 10C14.800 8.3 16.2 7 18 7h3M18 4l3 3-3 3M18 14l3 3-3 3"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path fill="currentColor" d="M6 6l9 6-9 6zM18 6v12"/></symbol>
+  <symbol id="i-previous" viewBox="0 0 24 24"><path fill="currentColor" d="M18 6l-9 6 9 6zM6 6v12"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h1M4 12h1M4 18h1"/></symbol>
+  <symbol id="i-section" viewBox="0 0 24 24"><path d="M5 5v14M19 5v14M8.5 12h7"/></symbol>
+  <symbol id="i-frame" viewBox="0 0 24 24"><rect x="4" y="9" width="16" height="6" rx="1"/><path d="M12 6V3M12 21v-3"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4.5 19.5l1-4.5L16 4.5l3.5 3.5L9 18.5z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.5"/><circle cx="8" cy="17" r="2.5"/></symbol>
+</svg>
+<div id="film" aria-hidden="true" hidden></div>
+<canvas id="game" aria-label="Falling notes above, keys to press below"></canvas>
+<div id="tools" hidden>
+  <button id="slower" class="round" type="button" aria-label="Slower notes"><svg class="icon" aria-hidden="true"><use href="#i-minus"/></svg></button>
+  <button id="faster" class="round" type="button" aria-label="Faster notes"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></button>
+  <button id="cover-less" class="round" type="button" aria-label="Less SUDDEN+"><svg class="icon" aria-hidden="true"><use href="#i-minus"/></svg></button>
+  <button id="cover-more" class="round" type="button" aria-label="More SUDDEN+"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></button>
+  <button id="pause" class="round" type="button" aria-label="Pause"><svg class="icon" aria-hidden="true"><use href="#i-pause"/></svg></button>
+  <span>Speed</span>
+  <span>SUD+</span>
+</div>
+<div id="curtain" hidden>
+  <div><p id="ending" role="status"></p></div>
+  <div></div>
+</div>
+
+<main id="home" class="screen">
+  <h1>Nanoki</h1>
+  <nav aria-label="Home">
+    <button id="home-play" class="primary" type="button">Play</button>
+    <button id="home-chill" type="button">Chill Mode</button>
+    <button id="home-courses" type="button">Courses Mode</button>
+    <button id="home-import" type="button">Import Songs</button>
+    <button class="options" type="button">Settings</button>
+  </nav>
+</main>
+
+<main id="menu" class="screen" hidden>
+  <div id="songs">
+    <header id="hero">
+      <p id="cover" aria-hidden="true"></p>
+      <div id="banner">
+        <div class="names">
+          <h1 id="title"></h1>
+          <p id="artist"></p>
+        </div>
+        <button id="info-button" class="round" type="button" aria-label="About this song"><svg class="icon" aria-hidden="true"><use href="#i-info"/></svg></button>
+        <button id="listen" class="round" type="button" hidden></button>
+        <div id="best" hidden>
+          <p id="best-grade"></p>
+          <p id="best-rate"></p>
+        </div>
+      </div>
+      <div id="meta"><span id="bpm"></span><span id="notes"></span></div>
+      <div id="controls">
+        <div id="tabs" role="group" aria-label="Difficulty">
+          <button type="button" value="low">NML</button>
+          <button type="button" value="hyper">HYP</button>
+          <button type="button" value="another">ANR</button>
+        </div>
+        <div id="start">
+          <button class="options" type="button" aria-label="Settings"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg></button>
+          <button id="play" type="button" disabled>Play<svg class="icon" aria-hidden="true"><use href="#i-play"/></svg></button>
+        </div>
+      </div>
+      <div id="finder" hidden>
+        <label><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><input id="search" type="search" placeholder="Title, artist, genre" aria-label="Search songs" autocomplete="off" enterkeyhint="search"></label>
+        <button id="search-done" type="button">Done</button>
+      </div>
+    </header>
+    <div id="which">
+      <button id="collection-open" type="button" hidden><span></span><svg class="icon" aria-hidden="true"><use href="#i-down"/></svg></button>
+      <button id="leave-insane" type="button" aria-label="Leave Insane" hidden><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg>Insane</button>
+      <button id="unfilter" type="button" hidden><span></span><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+    </div>
+    <button id="keys" type="button" hidden></button>
+    <button id="compact" type="button" aria-label="Compact Mode" aria-pressed="false">Compact</button>
+    <button id="sort" class="sort" type="button"><svg class="icon" aria-hidden="true"><use href="#i-sort"/></svg><span></span></button>
+    <p id="status" role="status">Loading…</p>
+    <div id="empty" hidden>
+      <h2>No songs yet</h2>
+      <p>Add BMS songs from this device.</p>
+      <button id="empty-import" class="primary" type="button">Import songs</button>
+    </div>
+    <p id="found" role="status" hidden>No songs match.</p>
+    <ul id="list" aria-label="Charts"></ul>
+  </div>
+  <div id="shade" hidden></div>
+  <div id="more" hidden>
+    <button id="more-search" type="button">Search<svg class="icon" aria-hidden="true"><use href="#i-search"/></svg></button>
+    <button id="more-sort" class="sort" type="button">Sort<span></span></button>
+    <button id="more-filter" type="button">Filter<span></span></button>
+    <hr>
+    <button id="more-favorite" type="button"><b>Add to favorites</b><svg class="icon" aria-hidden="true"><use href="#i-heart"/></svg></button>
+    <button id="more-putting" type="button">Add to collection<svg class="icon" aria-hidden="true"><use href="#i-list"/></svg></button>
+    <button id="more-practice" type="button">Practice<svg class="icon" aria-hidden="true"><use href="#i-section"/></svg></button>
+    <button id="more-chill" type="button">Open in Chill Mode<svg class="icon" aria-hidden="true"><use href="#i-listen"/></svg></button>
+    <hr>
+    <button id="more-insane" type="button"><span></span><i class="insane"></i></button>
+    <hr>
+    <button id="more-import" type="button">Import songs<svg class="icon" aria-hidden="true"><use href="#i-import"/></svg></button>
+    <button id="more-home" type="button">Home<svg class="icon" aria-hidden="true"><use href="#i-home"/></svg></button>
+  </div>
+  <button id="more-button" class="round" type="button" aria-label="Menu" aria-controls="more" aria-expanded="false"></button>
+</main>
+
+<main id="chill" class="screen shown" aria-label="Chill Mode" hidden>
+  <p id="chill-cover" hidden></p>
+  <div id="chill-sheet" hidden></div>
+  <header>
+    <button id="chill-back" class="round" type="button" aria-label="Back"><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg></button>
+    <div class="names">
+      <h1 id="chill-title"></h1>
+      <p id="chill-artist"></p>
+    </div>
+    <button id="chill-this" type="button">Play this song</button>
+  </header>
+  <aside id="chill-list" aria-label="Songs" hidden>
+    <div id="chill-which" class="segments" role="group" aria-label="Which songs">
+      <button type="button" value="all">All songs</button>
+      <button type="button" value="favorites">Favorites</button>
+    </div>
+    <ul id="chill-songs"></ul>
+  </aside>
+  <div id="chill-bar">
+    <div class="line">
+      <span id="chill-time">0:00</span>
+      <canvas id="chill-wave" role="slider" tabindex="0" aria-label="Place in the song" aria-valuemin="0"></canvas>
+      <span id="chill-length">0:00</span>
+    </div>
+    <div class="line">
+      <div id="chill-views" class="segments" role="group" aria-label="View">
+        <button type="button" value="video">Video</button>
+        <button type="button" value="notes">Notes</button>
+        <button type="button" value="chart">Chart</button>
+      </div>
+      <div class="middle">
+        <button id="chill-shuffle" class="round" type="button"><svg class="icon" aria-hidden="true"><use href="#i-shuffle"/></svg></button>
+        <button id="chill-previous" class="round" type="button" aria-label="Previous song"><svg class="icon" aria-hidden="true"><use href="#i-previous"/></svg></button>
+        <button id="chill-play" class="round primary" type="button"></button>
+        <button id="chill-next" class="round" type="button" aria-label="Next song"><svg class="icon" aria-hidden="true"><use href="#i-next"/></svg></button>
+        <button id="chill-repeat" class="round" type="button"><svg class="icon" aria-hidden="true"><use href="#i-one"/></svg></button>
+      </div>
+      <div class="right">
+        <button id="chill-level" type="button" title="Another chart of this song"></button>
+        <button id="chill-heart" class="round" type="button" aria-label="Favorite"><svg class="icon" aria-hidden="true"><use href="#i-heart"/></svg></button>
+        <button id="chill-open" class="round" type="button" aria-label="Songs"><svg class="icon" aria-hidden="true"><use href="#i-list"/></svg></button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<main id="courses" class="screen" aria-label="Courses" hidden>
+  <div id="course-side">
+    <header>
+      <button id="courses-back" class="round" type="button" aria-label="Back"><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg></button>
+      <h1>Courses</h1>
+    </header>
+    <ul id="course-list" aria-label="Courses"></ul>
+    <button id="course-new" type="button">New course<svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></button>
+  </div>
+  <p id="course-none"></p>
+  <div id="course-open">
+    <header>
+      <div class="names">
+        <h2 id="course-name"></h2>
+        <p id="course-facts"></p>
+      </div>
+      <p id="course-best"></p>
+    </header>
+    <ol id="course-songs" aria-label="Songs of this course"></ol>
+    <footer>
+      <div id="course-level" class="stepper">
+        <button id="course-easier" type="button" aria-label="Easier songs"><svg class="icon" aria-hidden="true"><use href="#i-minus"/></svg></button>
+        <output></output>
+        <button id="course-harder" type="button" aria-label="Harder songs"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></button>
+      </div>
+      <button id="course-shuffle" type="button">Shuffle<svg class="icon" aria-hidden="true"><use href="#i-shuffle"/></svg></button>
+      <button id="course-delete" type="button">Delete</button>
+      <button id="course-play" class="primary" type="button">Play<svg class="icon" aria-hidden="true"><use href="#i-play"/></svg></button>
+    </footer>
+  </div>
+</main>
+
+<section id="practice" class="screen" aria-label="Practice" hidden>
+  <div class="card">
+    <h2>Practice</h2>
+    <p id="practice-name"></p>
+    <canvas id="practice-wave" role="img" aria-label="Notes over the whole chart, with the chosen part"></canvas>
+    <p id="practice-part" role="status"></p>
+    <h3>Speed. Slower music also sounds lower.</h3>
+    <div id="practice-speed" class="choices" role="group" aria-label="Speed"></div>
+    <div class="pair">
+      <button id="practice-close" type="button">Cancel</button>
+      <button id="practice-start" class="primary" type="button">Start</button>
+    </div>
+  </div>
+</section>
+
+<section id="preview" class="screen" aria-label="Choose preview" hidden>
+  <div class="card">
+    <h2>Choose preview</h2>
+    <p id="preview-name"></p>
+    <canvas id="preview-wave" role="slider" tabindex="0" aria-label="Where the preview begins" aria-valuemin="0"></canvas>
+    <p id="preview-part"></p>
+    <div class="pair">
+      <button id="preview-cancel" type="button">Cancel</button>
+      <button id="preview-usual" type="button">Automatic</button>
+      <button id="preview-use" class="primary" type="button">Use this part</button>
+    </div>
+  </div>
+</section>
+
+<section id="import" class="screen" aria-label="Import songs" hidden>
+  <div class="card">
+    <h2>Import songs</h2>
+    <p id="import-text" role="status"></p>
+    <progress id="import-bar" max="1" hidden></progress>
+    <ul id="import-notes" hidden></ul>
+    <div id="import-film"></div>
+    <button id="import-scan" class="primary" type="button" hidden>Scan</button>
+    <button id="import-zip" type="button">ZIP files</button>
+    <button id="import-folder" type="button">Folder</button>
+    <button id="import-tools" type="button">Archive tools</button>
+    <button id="import-close" type="button">Close</button>
+  </div>
+</section>
+
+<section id="archives" class="screen" aria-label="Archive tools" hidden>
+  <header>
+    <button id="archives-back" class="round" type="button" aria-label="Back"><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg></button>
+    <h2>Archive tools</h2>
+    <button id="archives-clear" type="button">Clear list</button>
+  </header>
+  <div class="page">
+    <div>
+      <p id="archives-empty">Take charts, sounds, pictures or videos out of ZIP, 7z and RAR files. The files themselves are never changed.</p>
+      <ul id="archives-list" aria-label="Archives"></ul>
+      <button id="archives-add" type="button">Add archives</button>
+    </div>
+    <div>
+      <h3>What to take</h3>
+      <div id="archives-take" class="choices" role="group" aria-label="What to take"></div>
+      <h3>What to make</h3>
+      <div id="archives-make"></div>
+      <p id="archives-news" role="status"></p>
+      <progress id="archives-bar" max="1" value="0" hidden></progress>
+      <button id="archives-go" class="primary" type="button">Start</button>
+    </div>
+  </div>
+</section>
+
+<section id="filter" class="screen" aria-label="Filter" hidden>
+  <div class="card">
+    <h2>Filter</h2>
+    <h3>Show</h3>
+    <div id="filter-show" class="choices" role="group" aria-label="Show"></div>
+    <h3>Best grade</h3>
+    <div id="filter-grade" class="choices" role="group" aria-label="Best grade"></div>
+    <div class="pair">
+      <button id="filter-clear" type="button">Reset</button>
+      <button id="filter-done" class="primary" type="button">Done</button>
+    </div>
+  </div>
+</section>
+
+<section id="collections" class="screen" aria-label="Collections" hidden>
+  <header>
+    <button id="collections-back" class="round" type="button" aria-label="Back"><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg></button>
+    <h2>Collections</h2>
+  </header>
+  <ul id="collection-list"></ul>
+</section>
+
+<section id="collection" class="screen" aria-label="Edit collection" hidden>
+  <header>
+    <button id="collection-back" class="round" type="button" aria-label="Back"><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg></button>
+    <input id="collection-name" type="text" maxlength="40" placeholder="Name" aria-label="Name of the collection" autocomplete="off" enterkeyhint="done">
+    <p id="collection-count" role="status"></p>
+    <button id="collection-delete" type="button"></button>
+  </header>
+  <label><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><input id="collection-search" type="search" placeholder="Title, artist, genre" aria-label="Search songs" autocomplete="off" enterkeyhint="search"></label>
+  <p id="collection-none" hidden></p>
+  <ul id="collection-songs" aria-label="Songs"></ul>
+</section>
+
+<section id="putting" class="screen" aria-label="Add to collection" hidden>
+  <div class="card">
+    <h2>Add to collection</h2>
+    <p id="putting-name"></p>
+    <div id="putting-list" class="choices" role="group" aria-label="Collections"></div>
+    <div class="pair">
+      <button id="putting-new" type="button">New collection</button>
+      <button id="putting-done" class="primary" type="button">Done</button>
+    </div>
+  </div>
+</section>
+
+<section id="adjust" class="screen" aria-label="Adjust banner" hidden>
+  <div id="adjust-area"><img id="adjust-picture" alt="" draggable="false"><i id="adjust-frame" role="slider" tabindex="0" aria-orientation="vertical" aria-label="The part to show" aria-valuemin="0" aria-valuemax="100"></i></div>
+  <div class="pair">
+    <p id="adjust-text"></p>
+    <button id="adjust-reset" type="button">Reset</button>
+    <button id="adjust-done" class="primary" type="button">Done</button>
+  </div>
+</section>
+
+<section id="frame" class="screen" aria-label="Choose background" hidden>
+  <canvas id="frame-picture" role="img" aria-label="The chosen frame"></canvas>
+  <div>
+    <label><span>Slide to the frame that you want for this song.</span><span id="frame-text"></span><input id="frame-time" type="range" min="0" step=".05" aria-label="Time in the song"></label>
+    <div class="pair">
+      <button id="frame-cancel" type="button">Cancel</button>
+      <button id="frame-usual" type="button">Automatic</button>
+      <button id="frame-use" class="primary" type="button">Use this frame</button>
+    </div>
+  </div>
+</section>
+
+<section id="info" class="screen" aria-label="About this song" hidden>
+  <header>
+    <button id="info-back" class="round" type="button" aria-label="Back"><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg></button>
+    <div class="names"><h2 id="info-title"></h2><p id="info-artist"></p></div>
+  </header>
+  <div class="page">
+    <div>
+      <h3>Song</h3>
+      <dl id="info-song"></dl>
+      <h3 id="info-chart"></h3>
+      <dl id="info-facts"></dl>
+    </div>
+    <div id="info-acts">
+      <button id="info-preview" type="button">Choose preview<span></span></button>
+      <button id="info-place" type="button">Adjust picture<span></span></button>
+      <button id="info-adjust" type="button">Adjust banner<span></span></button>
+      <button id="info-frame" type="button">Choose background<span></span></button>
+      <div id="info-film"></div>
+      <button id="info-delete" type="button">Delete song</button>
+      <p id="info-news" role="status"></p>
+    </div>
+  </div>
+</section>
+
+<section id="delete" class="screen" aria-label="Delete song" hidden>
+  <div class="card">
+    <h2>Delete this song?</h2>
+    <p id="delete-text"></p>
+    <button id="delete-yes" type="button">Delete</button>
+    <button id="delete-no" type="button">Cancel</button>
+  </div>
+</section>
+
+<section id="loading" class="screen" aria-label="Loading" hidden>
+  <img id="loading-art" alt="" hidden>
+  <div>
+    <p id="loading-stage" hidden></p>
+    <p id="loading-level"></p>
+    <h2 id="loading-title"></h2>
+    <p id="loading-artist"></p>
+  </div>
+  <p id="loading-state" role="status">Loading…</p>
+  <p id="credit"></p>
+  <button id="cancel" type="button">Cancel</button>
+</section>
+
+<section id="paused" class="screen" aria-label="Paused" hidden>
+  <div class="card">
+    <h2>Paused</h2>
+    <button id="resume" class="primary" type="button">Resume</button>
+    <button class="again" type="button">Start over</button>
+    <button id="paused-part" type="button" hidden>Change the part</button>
+    <button class="options" type="button">Settings</button>
+    <button class="leave" type="button">Choose a song</button>
+  </div>
+</section>
+
+<section id="results" class="screen" aria-label="Result" hidden>
+  <div class="page">
+    <div>
+      <img id="results-art" alt="" hidden>
+      <p id="played"></p>
+      <p id="grade"></p>
+      <p id="rate"></p>
+      <p id="how"></p>
+      <p id="record"></p>
+    </div>
+    <div>
+      <dl id="counts"></dl>
+      <dl id="facts"></dl>
+      <div id="graphs">
+        <p><span>Gauge</span><canvas id="graph-gauge"></canvas></p>
+        <p><span>Early and late</span><canvas id="graph-timing"></canvas></p>
+      </div>
+      <div id="advice">
+        <p id="timing"></p>
+        <button id="fix" type="button" hidden></button>
+      </div>
+      <p id="frames"></p>
+    </div>
+  </div>
+  <footer>
+    <div class="actions">
+      <button class="again primary" type="button">Play again</button>
+      <button class="leave" type="button">Choose a song</button>
+    </div>
+  </footer>
+</section>
+
+<section id="options" class="screen" aria-label="Settings" hidden>
+  <header>
+    <h2>Settings</h2>
+    <button id="done" class="primary" type="button">Done</button>
+  </header>
+  <div id="settings-tabs" class="segments" role="group" aria-label="Kind of setting"></div>
+  <p id="later" hidden>Judging, gauge, lanes, key sounds, auto scratch and autoplay change when you start over.</p>
+  <div id="settings"></div>
+</section>
+
+<section id="space" class="screen" aria-label="Space used by songs" hidden>
+  <header>
+    <button id="space-back" class="round" type="button" aria-label="Back"><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg></button>
+    <p id="space-total" role="status"></p>
+  </header>
+  <ul id="space-list" aria-label="Songs, the largest first"></ul>
+</section>
+
+<section id="calibrate" class="screen" aria-label="Find the offsets" hidden>
+  <div class="words">
+    <p id="cal-step"></p>
+    <h2 id="cal-title"></h2>
+    <p id="cal-help" role="status"></p>
+  </div>
+  <canvas id="cal-view" hidden></canvas>
+  <dl id="cal-found" hidden></dl>
+  <div id="cal-dots" aria-hidden="true"></div>
+  <div class="actions">
+    <button id="cal-go" class="primary" type="button">Start</button>
+    <button id="cal-again" type="button" hidden>Try again</button>
+    <button id="cal-close" type="button">Cancel</button>
+  </div>
+</section>
+<noscript><p>This page needs JavaScript.</p></noscript>
+</body>
+</html>
