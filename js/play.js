@@ -619,18 +619,23 @@ function newRun() {
   const queues = lanes.map(() => []);
   const ends = new Map(chart.holds.map((h) => [`${h.lane}:${h.beat}`, h]));
   const counts = lanes.map(() => 0);
+  let slot = 0; // where a note stands in `taps`, see score.js
   for (const note of chart.notes) {
     const queue = queues[places[note.lane]], sound = sounds?.keys[note.lane]?.[counts[note.lane]];
     counts[note.lane] += 1;
     if (practice && (note.time < practice.from - 1e-6 || note.time >= practice.to)) continue;
-    queue.push({ time: note.time, beat: note.beat, hold: ends.get(`${note.lane}:${note.beat}`), sound, done: false });
+    const one = { time: note.time, beat: note.beat, hold: ends.get(`${note.lane}:${note.beat}`), sound, done: false };
+    queue.push(one);
+    if (!byHand(places[note.lane]) && !byItself()) continue;
+    one.slot = slot;
+    slot += hasEnd(one) ? 2 : 1;
   }
   spreadNotes(queues);
   return {
     open: set.open, queues, next: lanes.map(() => 0), held: lanes.map(() => null), mine: lanes.map((_, i) => byHand(i)),
     ...totalsOf(queues.filter((_, i) => byHand(i) || byItself())),
     counts: [0, 0, 0, 0, 0], early: 0, late: 0, errors: [],
-    story: [], marks: [], combo: tour?.combo || 0, best: tour?.combo || 0, points: 0, last: null, empty: 0, life: tour ? tour.life : GAUGES[set.gauge].start, gauge: tour ? "course" : set.gauge, dead: false, order: { mirror: "Mirror", random: "Random" }[set.order], judging: set.judge, within: WINDOWS[set.judge].map((most) => most * pace), time: -2, gaps: [], assisted: set.auto ? "Autoplay" : set.autoScratch ? "Auto scratch" : set.judge !== "easy" ? "Unranked" : "", // with any of them no result is kept
+    taps: Array(slot).fill(UNSEEN), story: [], marks: [], combo: tour?.combo || 0, best: tour?.combo || 0, points: 0, last: null, empty: 0, life: tour ? tour.life : GAUGES[set.gauge].start, gauge: tour ? "course" : set.gauge, dead: false, order: { mirror: "Mirror", random: "Random" }[set.order], judging: set.judge, within: WINDOWS[set.judge].map((most) => most * pace), time: -2, gaps: [], assisted: set.auto ? "Autoplay" : set.autoScratch ? "Auto scratch" : set.judge !== "easy" ? "Unranked" : "", // with any of them no result is kept
   };
 }
 
@@ -663,11 +668,13 @@ function score(lane, note, judge, error) {
   if (judge && judge < MISS) run[error < 0 ? "early" : "late"] += 1;
   run.last = { judge, error, at: performance.now(), note };
   run.marks.push([note.time, error / pace, judge]);
+  run.taps[note.slot] = judge;
   if (judge < 3) flash[lane] = { at: performance.now(), judge, note };
   if (note.hold && judge < 3) run.held[lane] = note;
   else if (hasEnd(note)) { // its end is missed too, which costs the gauge nothing more
     count(MISS);
     run.marks.push([note.time, 0, MISS]);
+    run.taps[note.slot + 1] = MISS;
   }
 }
 
@@ -687,6 +694,7 @@ function endHold(lane, judge) {
   feed(judge);
   run.last = { judge, error: 0, at: performance.now() };
   run.marks.push([run.time, 0, judge, true]);
+  run.taps[note.slot + 1] = judge;
   if (judge < 3) flash[lane] = { at: performance.now(), judge, note };
 }
 
@@ -1534,10 +1542,11 @@ function finish() {
   const best_ = assisted ? null : tour ? keepCourse(done, all, clear) : recordOf(song, saved, open);
   // By rate, because a chart with #RANDOM can have more notes one time than another.
   const better = !assisted && (!best_ || points * best_.total > best_.points * total);
-  const nanoki = betterNanoki(best_?.nanoki, { counts, total, path: pathOf(marks, total, "weight") });
-  const news = !assisted && (ex ? better : nanoki !== best_?.nanoki);
+  const taps = tour ? undefined : packTaps(done.taps), mine = { counts, total, path: pathOf(marks, total, "weight"), taps };
+  const nanoki = betterNanoki(best_?.nanoki, mine), news = !assisted && (ex ? better : beatsNanoki(mine, best_?.nanoki));
+  const shown = better || (points === best_?.points && total === best_.total && !best_.taps); // its way through the song is kept
   if (!assisted && !tour) keepRecord(song, saved, open, { nanoki, ...(better ? { points, total } : { points: best_.points, total: best_.total }), combo: Math.min(Math.max(best, best_?.combo || 0), better ? total : best_.total), full: full || !!best_?.full, ...((perfect || isPerfect(best_)) && { perfect: true }), clear: Math.max(clear, best_?.clear || 0),
-    path: better || (points === best_.points && total === best_.total && !best_.path) ? pathOf(marks, total, "points") : best_.path });
+    ...(shown ? { path: pathOf(marks, total, "points"), taps } : { path: best_.path, taps: best_.taps }) });
   $("record").textContent = [clear === null ? "" : clear ? `${GAUGES[gauge].name} clear` : "Failed", full && (perfect ? "Perfect play" : "Full combo"), news && clear && "New best"].filter(Boolean).join(" · ");
   const names = [...JUDGES, { name: "Miss", color: COLORS.dim }];
   $("counts").replaceChildren(...pairs(names.map((j, i) => [j.name, counts[i]])).map((row, i) => {
@@ -1579,7 +1588,7 @@ function countUp(show) {
   grow();
 }
 
-/* Best results, kept in this browser. Each has the best EX score, {points, total, path}, and since 0.74 the best Nanoki
+/* Best results, kept in this browser. Each has the best EX score, {points, total, path, taps}, and since 0.74 the best Nanoki
    score, `nanoki`, with how many there were of each judgment. The keys end in "touch", or in "open" for Compact Mode; those that end in "lr2" are from
    when LR2's judging could be chosen, and are only kept. */
 
@@ -1595,7 +1604,9 @@ function keepRecord(of, each, open, record) {
 }
 
 function keepRecords() {
-  try { localStorage.setItem(RECORDS, JSON.stringify(records)); } catch { /* not kept */ }
+  try { localStorage.setItem(RECORDS, JSON.stringify(records)); } catch {
+    try { localStorage.setItem(RECORDS, JSON.stringify(records, (name, value) => (name === "taps" ? undefined : value))); } catch { /* not kept */ } // no room for every note
+  }
 }
 
 // A backup is a small JSON file. The song in each key is told by its ID, so the results fit again after an import.
@@ -1666,11 +1677,11 @@ async function restoreFrom(files, any) {
     more += restoreChoices(data);
     if (data.settings && String(data.saved) > String(latest.saved || "")) latest = data;
   }
-  for (const [key, { points, total, combo, full, perfect, clear, path, nanoki }] of found) {
-    const mine = records[key];
+  for (const [key, { points, total, combo, full, perfect, clear, path, taps, nanoki }] of found) {
+    const mine = records[key], way = { path: isPath(path, points) ? path : undefined, taps: isTaps(taps, total, "points", points) ? taps : undefined };
     if (mine && mine.total !== total) { // from before 0.83, or with #RANDOM: the better rate stays
       const fuller = betterNanoki(mine.nanoki, soundNanoki(nanoki)), ahead = points * mine.total > mine.points * total;
-      const best = { ...mine, ...(ahead && { points, total, path: isPath(path, points) ? path : undefined }), nanoki: fuller,
+      const best = { ...mine, ...(ahead && { points, total, ...way }), nanoki: fuller,
         full: full === true || mine.full, ...(((full === true && perfect === true) || isPerfect(mine)) && { perfect: true }), clear: Math.max(CLEARS[clear] ? clear : 0, mine.clear || 0) };
       best.combo = Math.min(Math.max(combo, mine.combo || 0), best.total);
       if (JSON.stringify(best) === JSON.stringify(mine)) continue;
@@ -1681,10 +1692,10 @@ async function restoreFrom(files, any) {
     const both = {
       points: Math.max(points, mine?.points || 0), total, combo: Math.max(combo, mine?.combo || 0),
       full: full === true || !!mine?.full, ...(((full === true && perfect === true) || isPerfect(mine)) && { perfect: true }), clear: Math.max(CLEARS[clear] ? clear : 0, mine?.clear || 0),
-      path: points > (mine?.points ?? -1) || (points === mine.points && !mine.path) ? (isPath(path, points) ? path : undefined) : mine.path,
+      ...(points > (mine?.points ?? -1) || (points === mine.points && !mine.taps && (way.taps || !mine.path)) ? way : { path: mine.path, taps: mine.taps }),
       nanoki: betterNanoki(mine?.nanoki, soundNanoki(nanoki)),
     };
-    if (mine && ["points", "combo", "full", "clear"].every((name) => both[name] === (mine[name] || (name === "full" ? false : 0))) && both.path === mine.path && both.nanoki === mine.nanoki && isPerfect(both) === isPerfect(mine)) continue;
+    if (mine && ["points", "combo", "full", "clear"].every((name) => both[name] === (mine[name] || (name === "full" ? false : 0))) && both.path === mine.path && both.taps === mine.taps && both.nanoki === mine.nanoki && isPerfect(both) === isPerfect(mine)) continue;
     records[key] = both;
     better += 1;
   }

@@ -31,10 +31,12 @@ const gradeIn = (record) => (byEx() ? gradeOf(record.points, record.total) : rec
 const scoreIn = (record) => (byEx() ? showRate(record.points, record.total)
   : record.nanoki ? showNanoki(scoreOf(sumOf(record.nanoki.counts), record.nanoki.total)) : `EX ${showRate(record.points, record.total)}`);
 
-// Of two Nanoki results, {counts, total, path}, the better one; the first when they are even. Either can be missing.
+// Of two Nanoki results, {counts, total, path, taps}, the better one. When they are even the first, unless only the other knows
+// every note. Either can be missing.
+const beatsNanoki = (one, other) => !other || sumOf(one.counts) * other.total > sumOf(other.counts) * one.total;
 function betterNanoki(one, other) {
   if (!one || !other) return one || other;
-  return sumOf(other.counts) * one.total > sumOf(one.counts) * other.total ? other : one;
+  return beatsNanoki(other, one) || (!one.taps && other.taps && !beatsNanoki(one, other)) ? other : one;
 }
 
 // A play without any Bad or Miss is a full combo, and without any Good either a perfect play.
@@ -64,20 +66,50 @@ const pointsAt = ({ points, total, path }, part) => (path ? path[part - 1] : poi
 
 const isPath = (path, points) => Array.isArray(path) && path.length === PARTS && path[PARTS - 1] === points
   && path.every((value, i) => Number.isInteger(value) && value >= (path[i - 1] || 0));
+
+/* `taps`: since 0.91 a best result also knows the judgment of every note, in the order of the chart, a long note's end right after its
+   beginning. Two fit in one character, from "0" on. */
+
+const UNSEEN = 5; // the gauge was empty before this note
+function packTaps(taps) {
+  let text = "";
+  for (let i = 0; i < taps.length; i += 2) text += String.fromCharCode(48 + taps[i] * 6 + (taps[i + 1] ?? UNSEEN));
+  return text;
+}
+const tapAt = (text, i) => (i % 2 ? (text.charCodeAt(i >> 1) - 48) % 6 : Math.floor((text.charCodeAt(i >> 1) - 48) / 6));
+
+// Whether this can be the taps of a result with so many points: "points" for the EX score, "weight" for Nanoki's.
+function isTaps(text, total, value, points) {
+  if (typeof text !== "string" || text.length !== Math.ceil(total / 2) || !/^[0-S]*$/.test(text)) return false;
+  let sum = 0;
+  for (let i = 0; i < total; i += 1) sum += JUDGES[tapAt(text, i)]?.[value] || 0;
+  return sum === points;
+}
+
 const isWhole = (value, most) => Number.isInteger(value) && value >= 0 && value <= most;
 
 // A Nanoki result in a backup, or undefined when it cannot be one.
 function soundNanoki(one) {
   if (!one || !isWhole(one.total, 1e6) || !one.total || !Array.isArray(one.counts) || one.counts.length !== MISS + 1) return undefined;
   if (!one.counts.every((count) => isWhole(count, one.total)) || one.counts.reduce((a, b) => a + b) > one.total) return undefined;
-  return { counts: [...one.counts], total: one.total, ...(isPath(one.path, sumOf(one.counts)) && { path: one.path }) };
+  return { counts: [...one.counts], total: one.total, ...(isPath(one.path, sumOf(one.counts)) && { path: one.path }),
+    ...(isTaps(one.taps, one.total, "weight", sumOf(one.counts)) && { taps: one.taps }) };
 }
 
-// How far a play is ahead of a record at the same place in the song, or null when they cannot be compared. It changes only at the
-// end of each part, where both are known exactly: a guess in between makes the number jump with every note.
+// How far a play is ahead of a record at the same place in the song, or null when they cannot be compared. A record that knows
+// every note is compared over the notes that are judged by now. With others it changes only at the end of each part, where both
+// are known exactly: a guess in between makes the number jump with every note.
 function leadOver(record) {
   const { marks, total } = run, best = byEx() ? record : record?.nanoki;
   if (!best || (best.total !== total && best.total !== run.notes && !saved.random)) return null;
+  if (best.taps && best.total === total && !saved.random) {
+    const now = `all ${marks.length} ${byEx()}`, value = byEx() ? "points" : "weight";
+    if (!marks.length) return null;
+    if (run.lead?.is === now && run.lead.best === best) return run.lead.value;
+    const ahead = run.taps.reduce((all, judge, i) => (judge === UNSEEN ? all : all + (JUDGES[judge]?.[value] || 0) - (JUDGES[tapAt(best.taps, i)]?.[value] || 0)), 0);
+    run.lead = { is: now, best, value: Math.round(byEx() ? ahead : ahead * MOST / 100 / total) || 0 };
+    return run.lead.value;
+  }
   const part = Math.min(PARTS, Math.floor(marks.length * PARTS / total));
   if (!part) return null;
   const is = `${part} ${byEx()}`;
