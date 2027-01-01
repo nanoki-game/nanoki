@@ -1686,23 +1686,9 @@ async function restore() {
   return await restoreFrom(files) || "Nothing in the backup is better than what is here.";
 }
 
-// `any`: other files are left out. Gives what was restored, in words.
-async function restoreFrom(files, any) {
-  const found = [];
-  let better = 0, added = 0, gathered = 0, latest = {}, more = 0;
-  for (const file of files) {
-    let read;
-    try { read = readBackup(await (await file.read()).text()); } catch (error) {
-      if (any) continue;
-      throw error;
-    }
-    const [data, ...results] = read;
-    found.push(...results);
-    added += restoreCourses(data.courses);
-    gathered += restoreCollections(data.collections);
-    more += restoreChoices(data);
-    if (data.settings && String(data.saved) > String(latest.saved || "")) latest = data;
-  }
+// Adds results, [key, record], to those that are here; the better ones stay. Gives how many were better.
+function takeResults(found) {
+  let better = 0;
   for (const [key, { points, total, combo, full, perfect, clear, path, taps, nanoki }] of found) {
     const mine = records[key], way = { path: isPath(path, points) ? path : undefined, taps: isTaps(taps, total, "points", points) ? taps : undefined };
     if (mine && mine.total !== total) { // from before 0.83, or with #RANDOM: the better rate stays
@@ -1726,6 +1712,27 @@ async function restoreFrom(files, any) {
     better += 1;
   }
   keepRecords();
+  return better;
+}
+
+// `any`: other files are left out. Gives what was restored, in words.
+async function restoreFrom(files, any) {
+  const found = [];
+  let better = 0, added = 0, gathered = 0, latest = {}, more = 0;
+  for (const file of files) {
+    let read;
+    try { read = readBackup(await (await file.read()).text()); } catch (error) {
+      if (any) continue;
+      throw error;
+    }
+    const [data, ...results] = read;
+    found.push(...results);
+    added += restoreCourses(data.courses);
+    gathered += restoreCollections(data.collections);
+    more += restoreChoices(data);
+    if (data.settings && String(data.saved) > String(latest.saved || "")) latest = data;
+  }
+  better = takeResults(found);
   const before = JSON.stringify(set);
   if (latest.settings && typeof latest.settings === "object") {
     takeSettings({ ...latest.settings });
@@ -2218,6 +2225,33 @@ function choose(index) {
   layOut();
 }
 
+// What was kept for songs under IDs that were wrong, {old ID: new ID}. What is there for the new one stays, and of results the better.
+async function followIds(moved) {
+  const ids = Object.keys(moved);
+  if (!ids.length) return;
+  const results = {};
+  for (const [key, record] of Object.entries(records)) {
+    const old = key.slice(0, 16);
+    if (!moved[old]) continue;
+    results[moved[old] + key.slice(16)] = record;
+    delete records[key];
+  }
+  for (const id of ids) {
+    const right = moved[id];
+    for (const [name, all] of [[CUTS, cuts], [PLACES, places], [FRAMES, frameTimes], [PREVIEWS, previewTimes]]) {
+      if (id in all && !(right in all)) all[right] = all[id];
+      delete all[id];
+      keepAs(name, all);
+    }
+    for (const songs of [favorites, ...collections.map((one) => one.songs)]) if (songs.delete(id)) songs.add(right);
+    for (const { charts } of courses) for (const chart of charts) if (chart.id === id) chart.id = right;
+  }
+  keepAs(FAVORITES, [...favorites]);
+  keepCollections();
+  keepCourses();
+  takeResults(Object.entries(results));
+}
+
 let loaded = false; // the songs of this device are read
 async function readSongs() {
   forgetBanners();
@@ -2276,6 +2310,7 @@ async function load() {
   addEventListener("click", () => audio.resume(), { once: true, capture: true });
   document.fonts.load('700 17px "Google Sans"').then(layOut, () => {}); // the keys are drawn with it
   try {
+    if (canKeep()) await followIds(await mendIds()).catch((error) => console.warn(error));
     await readSongs();
   } catch (error) {
     console.error(error);

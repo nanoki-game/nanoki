@@ -288,6 +288,48 @@ function importParts(files) {
   return [...rest.length ? [rest] : [], ...files.filter(alone).map((file) => [file])];
 }
 
+// Until 0.92 a scan gave songs with such charts another ID, and their results were not found. Each is looked at once. Gives
+// {old ID: new ID}.
+async function mendIds() {
+  const found = [], moved = {};
+  await inStores("readonly", (_, packs) => {
+    const request = packs.openCursor();
+    request.onsuccess = () => {
+      const cursor = request.result;
+      if (!cursor) return;
+      const { id, folder, own, looked } = cursor.value;
+      if (folder && !own && !looked) found.push({ id, folder });
+      cursor.continue();
+    };
+  });
+  for (const { id, folder } of found) {
+    let mark = null;
+    const place = `${folder}/${MARK}`;
+    try {
+      if (AndroidApp.songThere(place)) mark = JSON.parse(await (await readPlaces([{ size: 1000, place }])).text());
+    } catch (error) {
+      console.warn(error); // not one of the game
+    }
+    const right = mark?.complete === true && isSongId(mark.id) ? mark.id : null;
+    await inStores("readwrite", (songs, packs) => {
+      const song = songs.get(id), pack = packs.get(id), there = songs.getKey(right || id);
+      there.onsuccess = () => {
+        if (!song.result || !pack.result) return;
+        if (!right) return packs.put({ ...pack.result, looked: true });
+        if (right !== id) {
+          songs.delete(id);
+          packs.delete(id);
+          moved[id] = right;
+          if (there.result) return; // it was imported from its archive as well
+        }
+        songs.put({ ...song.result, id: right });
+        packs.put({ ...pack.result, id: right, own: true });
+      };
+    });
+  }
+  return moved;
+}
+
 // What was imported from the folder that is scanned, so that a scan reads only what is new.
 const NO_VIDEO = 2; // `film` of a song whose video the player deleted; 1: with videos, 0: without
 const SCANNED = "bms-play-scanned";
@@ -320,13 +362,14 @@ async function madeFrom(files) {
   return new Set([...songs].filter(([, left]) => left <= 0).map(([archive]) => archive));
 }
 
-// The folder that all these files are in, when a scan found them as plain files, and what the game wrote there.
-async function foundIn(files, id) {
+// The folder that all these files are in, when a scan found them as plain files, and what the game wrote there. That tells the
+// ID of the song too: charts that the game cannot read, such as bmson, are not copied, and without them the ID would be another.
+async function foundIn(files) {
   if (!canKeep() || !files[0]?.at) return null;
   const folder = files[0].at.slice(0, -files[0].path.length - 1);
   if (!files.every((file) => file.at === `${folder}/${file.path}`)) return null;
-  const mark = await markIn(files);
-  return { folder, own: mark?.id === id, complete: mark?.id === id ? mark.complete === true : undefined };
+  const mark = await markIn(files), own = isSongId(mark?.id);
+  return { folder, own, id: own ? mark.id : null, complete: own ? mark.complete === true : undefined };
 }
 async function markIn(files) {
   try {
@@ -433,10 +476,9 @@ async function importSong(files, { had, progress, stopped, film, from }) {
     read.push({ file, bytes, hash: await sha256(bytes) });
   }
   const hashes = new Set(read.map((one) => one.hash));
-  const id = (await sha256(new TextEncoder().encode([...hashes].sort().join("\n")))).slice(0, 16);
+  const here = await foundIn(files), id = here?.id || (await sha256(new TextEncoder().encode([...hashes].sort().join("\n")))).slice(0, 16);
   let before = had(id), pack = before && await packOf(id);
   if (pack?.folder && !AndroidApp.songThere(`${pack.folder}/${pack.index.find(([path]) => CHART_FILE.test(path))[3]}`)) before = pack = null; // deleted outside the game
-  const here = await foundIn(files, id);
   if (here?.complete === false) return { id, title: here.folder.split("/").pop(), problems: ["was not copied completely. Import its archive again"] };
   const inPlace = here && (!pack || pack.folder === here.folder) ? here : null;
   const saved = new Map(pack ? filesOf(pack) : []), names = new Map(pack?.folder ? pack.index.map(([path, , , name]) => [path, name]) : []);
