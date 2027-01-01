@@ -74,7 +74,7 @@ files, as told at its top; without it the app reads only ZIP files.
 
 ## License
 
-Nanoki is under the MIT license, in `LICENSE`. Much of its code was written with the help of an AI, Claude Code.
+Nanoki is under the MIT license, in `LICENSE`.
 
 ### Other software
 
