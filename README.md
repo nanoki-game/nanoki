@@ -3,6 +3,10 @@
 A BMS rhythm game for Android tablets and phones, played by touch and always held sideways. It comes without songs: you add your own
 BMS files. This is a beta.
 
+[![Download APK](screenshots/download.svg)](https://github.com/nanoki-game/nanoki/releases/download/v0.94/nanoki-0.94.apk)
+
+Version 0.94 beta, for Android 8 or later. [All versions](https://github.com/nanoki-game/nanoki/releases)
+
 ![Choosing a song](screenshots/select.png)
 ![Playing](screenshots/play.png)
 
@@ -21,7 +25,7 @@ BMS files. This is a beta.
 
 Nanoki needs Android 8 or later on a 64-bit ARM device; old versions of Android may need a newer Android System WebView from the Play Store.
 
-1. Download the `.apk` file from the **Releases** page of this repository.
+1. Download the [`.apk` file](https://github.com/nanoki-game/nanoki/releases/download/v0.94/nanoki-0.94.apk).
 2. Open it, and let Android install apps from that source when it asks.
 
 Later versions install over it and keep your songs and results. Some come as an `.update` file instead, which is smaller: open it in
