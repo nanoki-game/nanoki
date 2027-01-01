@@ -15,7 +15,7 @@ Version 0.94 beta, for Android 8 or later. [All versions](https://github.com/nan
 ## What it does
 
 - Plays charts for 5 and 7 keys with the scratch, by tapping or sliding at the judgment line.
-- **Compact Mode** joins the seven keys into one field without lines, with a scratch that is swiped.
+- **Compact Mode** joins the seven keys into one field without lines, with a scratch that is tapped on its lane or swiped anywhere.
 - Shows the video or pictures of a song behind the lanes. Old videos (`.wmv`, `.mpg`, `.avi`) are turned into WebM while importing.
 - Easy, Normal, Hard and EX-Hard gauges, Mirror and Random, SUDDEN+, early and late, and a practice mode for a part of a chart.
 - **Chill Mode** plays songs one after another to watch and listen to. **Courses Mode** is four songs in a row with one gauge.

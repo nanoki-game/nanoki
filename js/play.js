@@ -395,7 +395,7 @@ const awayFrom = (key, x, y) =>
   Math.hypot(Math.max(key.x - x, 0, x - key.x - key.w), Math.max(key.y - y, 0, y - key.y - key.h));
 
 // The key nearest to a touch, so a finger between two keys still counts.
-const onKeys = (y) => y >= (sideways ? line / 2 : line - 24); // higher up only the scratch of Compact is swiped
+const onKeys = (y) => y >= (sideways ? line / 2 : line - 24); // higher up only the scratch of Compact can be swiped
 function laneAt(x, y) {
   if (!zones.length || !onKeys(y)) return -1;
   let best = -1, least = 60;
@@ -783,11 +783,7 @@ function hold(id, lane, x, y, ms) {
   fingers.set(id, { lane, x, y, ms, off, swipe: swipeFrom(x, y, ms), stroke: strokeFrom(x, y, ms), took: 0 });
   if (lane < 0) return;
   down[lane] = (down[lane] || 0) + 1;
-  if (!lane && playing && isOpen()) { // it has to be swiped; a key of a keyboard cannot
-    if (typeof id === "string") flick(ms);
-    else fingers.get(id).tap = flickNear(touchTime(ms), run.within[2]);
-    return;
-  }
+  if (!lane && playing && isOpen()) return void (fingers.get(id).stroke.tapped = flick(ms));
   if (lane || typeof id === "string" || !landsEarly(ms)) { // a string: from a keyboard
     if (holdsAgain(lane, ms)) return void (glow[lane] = performance.now());
     const { last } = run || {};
@@ -855,7 +851,6 @@ function lift(id, ms) {
   const finger = fingers.get(id);
   if (!finger) return;
   fingers.delete(id);
-  if (playing && finger.tap && !finger.tap.done && !finger.stroke.times) score(0, finger.tap, MISS, 0); // tapped, not swiped
   letGo(finger.lane, ms);
 }
 

@@ -2,7 +2,7 @@
 
 // Compact Mode: the keys are one field without lines, and a note is wider than its lane where there is room.
 // The notes themselves, their times and their number stay those of the chart. The scratch keeps its own lane,
-// but a swipe anywhere takes its note, always as Perfect, and a tap on it is a Miss.
+// and a tap there or a swipe anywhere takes its note, always as Perfect.
 // Its results are kept apart. ROOM and WIDER decide how hard a chart is there, so changing them makes those unfair.
 const ROOM = .16; // seconds: notes nearer than this to each other share the field and never overlap
 const WIDER = .4; // the most that a note reaches out on each side, in lanes
@@ -45,8 +45,9 @@ function noteUnder(x, ms, most) {
   return best;
 }
 
-/* The scratch is swiped, anywhere on the screen and in any direction. One stroke takes one note, at its begin or on its
-   way; turning back, or moving on after a rest, begins another stroke. */
+/* The scratch is tapped on its lane, or swiped anywhere on the screen and in any direction. One stroke takes one note, at its
+   begin or on its way; turning back, or moving on after a rest, begins another stroke. A tap that took a note and the stroke
+   that it goes on into are one. */
 
 const flickNear = (time, most) => (run.mine[0] ? run.queues[0].find((note) => !note.done && Math.abs(time - note.time) <= most) : null);
 
@@ -60,17 +61,17 @@ function flick(ms) {
   return true;
 }
 
-const strokeFrom = (x, y, ms) => ({ far: { x, y }, still: { x, y, ms }, way: null, used: false, times: 0 });
+const strokeFrom = (x, y, ms) => ({ far: { x, y }, still: { x, y, ms }, way: null, used: false, tapped: false, times: 0 });
 
 function stroke(one, x, y, ms) {
   const moved = Math.hypot(x - one.still.x, y - one.still.y) > 5;
   if (moved) {
-    if (ms - one.still.ms > STILL) Object.assign(one, { way: null, far: { x: one.still.x, y: one.still.y } });
+    if (ms - one.still.ms > STILL) Object.assign(one, { way: null, tapped: false, far: { x: one.still.x, y: one.still.y } });
     one.still = { x, y, ms };
   }
   const dx = x - one.far.x, dy = y - one.far.y, far = Math.hypot(dx, dy), on = one.way ? dx * one.way.x + dy * one.way.y : 0;
   const begins = one.way ? on < -TURN : far > TURN;
-  if (begins) Object.assign(one, { way: { x: dx / far, y: dy / far }, far: { x, y }, used: false, times: one.times + 1 });
+  if (begins) Object.assign(one, { way: { x: dx / far, y: dy / far }, far: { x, y }, used: one.tapped, tapped: false, times: one.times + 1 });
   else if (one.way && on >= 0) one.far = { x, y };
   if (one.way && !one.used && (begins || moved)) one.used = flick(ms);
 }
